@@ -51,12 +51,13 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico",
+      "icons/icon.icns",
       "icons/icon.png"
     ],
     "windows": {
@@ -68,8 +69,11 @@
         "displayLanguageSelector": false
       }
     },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
     "category": "Productivity",
     "shortDescription": "Voice-to-prompt dictation utility",
-    "longDescription": "Whisper transcribes your voice through Groq Whisper and restructures it into a clean, well-formed prompt before pasting at the cursor."
+    "longDescription": "Whisper transcribes your voice through Groq Whisper and cleans it into structured text before pasting at the cursor."
   }
 }

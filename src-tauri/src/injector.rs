@@ -61,14 +61,21 @@ impl Injector {
 fn send_paste_keystroke() -> Result<()> {
     let mut enigo = Enigo::new(&EnigoSettings::default())
         .map_err(|e| anyhow!("init enigo: {e:?}"))?;
+
+    // macOS uses Cmd+V; Windows / Linux use Ctrl+V.
+    #[cfg(target_os = "macos")]
+    let modifier = Key::Meta;
+    #[cfg(not(target_os = "macos"))]
+    let modifier = Key::Control;
+
     enigo
-        .key(Key::Control, Direction::Press)
-        .map_err(|e| anyhow!("press ctrl: {e:?}"))?;
+        .key(modifier, Direction::Press)
+        .map_err(|e| anyhow!("press modifier: {e:?}"))?;
     enigo
         .key(Key::Unicode('v'), Direction::Click)
         .map_err(|e| anyhow!("click v: {e:?}"))?;
     enigo
-        .key(Key::Control, Direction::Release)
-        .map_err(|e| anyhow!("release ctrl: {e:?}"))?;
+        .key(modifier, Direction::Release)
+        .map_err(|e| anyhow!("release modifier: {e:?}"))?;
     Ok(())
 }
