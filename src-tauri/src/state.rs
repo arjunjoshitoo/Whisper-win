@@ -14,7 +14,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 use tauri::{AppHandle, Emitter, Manager};
-use tokio::runtime::Handle;
 use uuid::Uuid;
 
 use crate::audio::Recorder;
@@ -48,9 +47,6 @@ pub struct AppState {
     pub history: History,
     pipeline_running: AtomicBool,
     app_handle: Mutex<Option<AppHandle>>,
-    /// Tokio runtime handle; set on app setup. The hotkey thread uses this
-    /// to dispatch async work from sync callbacks.
-    runtime: Mutex<Option<Handle>>,
 }
 
 impl AppState {
@@ -61,13 +57,11 @@ impl AppState {
             history: History::default(),
             pipeline_running: AtomicBool::new(false),
             app_handle: Mutex::new(None),
-            runtime: Mutex::new(None),
         }
     }
 
-    pub fn install(self: &Arc<Self>, handle: AppHandle, runtime: Handle) {
+    pub fn install(self: &Arc<Self>, handle: AppHandle) {
         *self.app_handle.lock() = Some(handle);
-        *self.runtime.lock() = Some(runtime);
     }
 
     pub fn emit_phase(&self, phase: Phase, message: Option<String>) {
@@ -101,22 +95,16 @@ impl AppState {
             return; // pipeline already running
         }
         let me = Arc::clone(self);
-        let runtime = self.runtime.lock().clone();
-        if let Some(rt) = runtime {
-            rt.spawn(async move {
-                let result = me.run_pipeline().await;
-                me.pipeline_running.store(false, Ordering::Relaxed);
-                if let Err(e) = result {
-                    tracing::error!(error = %e, "pipeline error");
-                    me.emit_phase(Phase::Error, Some(e.to_string()));
-                } else {
-                    me.emit_phase(Phase::Idle, None);
-                }
-            });
-        } else {
-            tracing::error!("no runtime handle to dispatch pipeline");
-            self.pipeline_running.store(false, Ordering::Relaxed);
-        }
+        tauri::async_runtime::spawn(async move {
+            let result = me.run_pipeline().await;
+            me.pipeline_running.store(false, Ordering::Relaxed);
+            if let Err(e) = result {
+                tracing::error!(error = %e, "pipeline error");
+                me.emit_phase(Phase::Error, Some(e.to_string()));
+            } else {
+                me.emit_phase(Phase::Idle, None);
+            }
+        });
     }
 
     async fn run_pipeline(self: &Arc<Self>) -> Result<()> {

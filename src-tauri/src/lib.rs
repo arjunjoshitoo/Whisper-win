@@ -73,7 +73,7 @@ pub fn run() {
         ])
         .setup(move |app| {
             let handle = app.handle();
-            state.install(handle.clone(), tokio::runtime::Handle::current());
+            state.install(handle.clone());
 
             // Tray menu.
             let show_item = MenuItem::with_id(handle, "show", "Open Whisper", true, None::<&str>)?;
