@@ -20,7 +20,6 @@
     "core:app:default",
     "core:path:default",
     "core:resources:default",
-    "dialog:default",
     "opener:default",
     "autostart:allow-enable",
     "autostart:allow-disable",

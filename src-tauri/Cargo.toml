@@ -15,7 +15,6 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
-tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
@@ -43,7 +42,8 @@ bytes = "1"
 futures-util = "0.3"
 
 # Clipboard + keyboard simulation
-arboard = "3.4"
+# default-features disabled to drop the `image` crate (PNG/TIFF decoders) we never use.
+arboard = { version = "3.4", default-features = false }
 enigo = "0.2"
 
 # Global keyboard hook (cross-platform raw events; we only ship Windows)
@@ -53,12 +53,9 @@ rdev = "0.5"
 windows = { version = "0.58", features = [
   "Win32_Foundation",
   "Win32_Security_Cryptography",
-  "Win32_System_Memory",
   "Win32_UI_WindowsAndMessaging",
-  "Win32_UI_Input_KeyboardAndMouse",
   "Win32_System_Threading",
   "Win32_System_ProcessStatus",
-  "Win32_Storage_FileSystem",
 ] }
 
 [features]

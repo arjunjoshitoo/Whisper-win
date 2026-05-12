@@ -48,3 +48,15 @@ The MSI / NSIS installers will be in `src-tauri/target/release/bundle/`.
 2. Paste your Groq API key (free at <https://console.groq.com/keys>).
 3. Pick a hotkey, save, and the window closes to the tray.
 4. Hold the hotkey, dictate, release — the cleaned text is pasted at your cursor.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the development loop, and pull-request expectations.
+
+## Reporting issues
+
+Bug reports and feature requests go in [GitHub Issues](https://github.com/arjunjoshitoo/Whisper-win/issues). When filing a bug, please include your Windows version, the steps to reproduce, and any relevant log output.
+
+## License
+
+License is to be determined. Until one is published, this code is offered for personal evaluation only — please do not redistribute.
